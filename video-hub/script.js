@@ -12,7 +12,7 @@ const productName = (k) => PRODUCT_LABEL[k] || k;
 const PRODUCT_COLOR = { RAVEN: '#3c49ba', HEIS: '#15803d', LUCAS: '#c2410c', SRMAS: '#7e3af2', SOC: '#232e8a', uberAgent: '#0284c7', 'Q-Atlas': '#0e7490' };
 const productColor = (k) => PRODUCT_COLOR[k] || '#475569';
 const LANG_LABEL = { TC: '繁中', EN: '英文', JP: '日文', ID: '印尼' };
-const NEW_DAYS = 30;
+const NEW_DAYS = 14;
 
 // =========================================================
 // 狀態
