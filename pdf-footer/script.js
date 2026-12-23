@@ -105,8 +105,8 @@ function toggleFooterConfig() {
 }
 
 function getTargetSizePt() {
-  const wCm = parseFloat(document.getElementById('f-target-width-cm').value) || 21.4;
-  const hCm = parseFloat(document.getElementById('f-target-height-cm').value) || 30.1;
+  const wCm = parseFloat(document.getElementById('f-target-width-cm').value) || 21;
+  const hCm = parseFloat(document.getElementById('f-target-height-cm').value) || 29.7;
   return { w: wCm * PT_PER_CM, h: hCm * PT_PER_CM };
 }
 
@@ -777,9 +777,9 @@ function resetToDefaults() {
   document.getElementById('f-footer-enabled').checked = true;
   toggleFooterConfig();
 
-  document.getElementById('f-resize-enabled').checked = true;
+  document.getElementById('f-resize-enabled').checked = false;
   document.getElementById('size-a4').checked = true;
-  document.getElementById('f-size-include-bleed').checked = true;
+  document.getElementById('f-size-include-bleed').checked = false;
   applyPageSizePreset('A4');
   toggleResizeInputs();
 
@@ -790,5 +790,6 @@ function resetToDefaults() {
 window.onload = () => {
   initSortable(document.getElementById('logo-list'));
   initSortable(document.getElementById('qr-list'));
+  toggleResizeInputs(); // 重新整理時瀏覽器可能保留上次的勾選，讓尺寸欄位的顯示跟勾選狀態一致
   loadDefaults();
 };
