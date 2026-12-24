@@ -167,7 +167,7 @@ function loadFileBySelection() {
 
     if (svgData.trim().startsWith('<svg')) {
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-      const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const blob = new Blob([withSvgSize(svgData)], { type: 'image/svg+xml;charset=utf-8' });
       currentObjectUrl = URL.createObjectURL(blob);
       loadImage(currentObjectUrl);
     } else {

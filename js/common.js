@@ -3,6 +3,14 @@
    供 Banner, EDM, Logo 自助站共同讀取
    ========================================= */
 
+// SVG 只有 viewBox、沒有寬高時，Firefox 系瀏覽器（含 Zen）畫到 canvas 會壓扁，畫之前先補上寬高
+function withSvgSize(svg) {
+  const tag = svg.match(/<svg[^>]*>/i);
+  const box = tag && tag[0].match(/viewBox=["'][\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)["']/i);
+  if (!box || /\swidth=/i.test(tag[0])) return svg;
+  return svg.replace(/<svg/i, `<svg width="${box[1]}" height="${box[2]}"`);
+}
+
 const agentList = [
   // 'cisco', 'fortinet' // 未來擴充只需解除註解並確認資料夾結構
 ];

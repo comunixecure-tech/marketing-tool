@@ -194,7 +194,7 @@ async function handlePdfUpload(event) {
 // =========================================================
 function encodeSvg(svgString) {
   if (!svgString) return '';
-  return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgString)))}`;
+  return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(withSvgSize(svgString))))}`;
 }
 
 // uniXecure Logo 顏色綁死跟著配色走，深底白字配白 Logo、白底黑字配黑 Logo，不開放手動選色
