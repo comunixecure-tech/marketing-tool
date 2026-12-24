@@ -13,6 +13,11 @@ const PRODUCT_COLOR = { RAVEN: '#3c49ba', HEIS: '#15803d', LUCAS: '#c2410c', SRM
 const productColor = (k) => PRODUCT_COLOR[k] || '#475569';
 const LANG_LABEL = { TC: '繁中', EN: '英文', JP: '日文', ID: '印尼' };
 const NEW_DAYS = 14;
+// 版本欄填「尚未」＝影片還沒做好，整列用停用樣式、不能開啟
+const isPending = (v) => v.version === '尚未';
+// 版本標籤顏色：進度類各自一色，其餘（精簡版、時間拉長等）都用藍色
+const VERSION_TONE = { 尚未: 'gray', 待審核: 'yellow', 最新: 'green' };
+const versionTone = (t) => VERSION_TONE[t] || 'blue';
 
 // =========================================================
 // 狀態
@@ -160,6 +165,8 @@ const ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" 
 const ICON_COPY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 const ICON_OPEN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
 
+const PENDING_BTNS = `<button type="button" class="vh-btn" disabled>${ICON_COPY}複製</button><button type="button" class="vh-btn" disabled>${ICON_OPEN}開啟</button>`;
+
 function linkBtn(url, id) {
   if (!url) return '';
   return `<button type="button" class="vh-btn" data-copy data-id="${esc(id)}" title="複製影片連結">${ICON_COPY}複製</button><a class="vh-btn" href="${esc(url)}" target="_blank" rel="noopener" title="在新分頁開啟">${ICON_OPEN}開啟</a>`;
@@ -173,7 +180,7 @@ const langName = (v) => LANG_LABEL[v.lang] || v.lang || '語系未填';
 
 function descHTMLOf(v) {
   // 用途與備註接在一起當說明內文；備註若帶連結就把備註文字做成連結
-  const noteHTML = v.noteUrl
+  const noteHTML = v.noteUrl && !isPending(v)
     ? `<a href="${esc(v.noteUrl)}" target="_blank" rel="noopener">${esc(noteLabel(v))}</a>`
     : esc(v.note);
   const descText = v.desc;
@@ -182,15 +189,16 @@ function descHTMLOf(v) {
 
 // 一支影片一行：語系｜產品＋標籤，說明截成一行，右側日期與按鈕
 function rowHTML(v) {
-  const can = !!v.publicUrl;
+  const pending = isPending(v);
+  const can = !!v.publicUrl && !pending;
   const descHTML = descHTMLOf(v);
   const descText = [v.desc, v.note].filter(Boolean).join('　');
   const chips = [];
-  if (isNew(v.date)) chips.push('<span class="vh-new">新</span>');
-  if (v.version) chips.push(`<span class="vh-chip ver">${esc(v.version)}</span>`);
-  if (v.dub === '配音') chips.push('<span class="vh-chip dub">有配音</span>');
-  const tip = can ? '點擊在新分頁開啟影片' : '尚未提供公開連結';
-  return `<div class="vh-item${can ? ' can-open' : ''}" style="--pc:${productColor(v.products[0])}" ${can ? `data-preview="${esc(v.id)}" tabindex="0" role="button" aria-label="${esc(v.products.map(productName).join('、'))}：${tip}"` : ''} title="${esc(descText ? `${descText}\n\n${tip}` : tip)}">
+  if (isNew(v.date) && !pending) chips.push('<span class="vh-new">新</span>');
+  if (v.version) chips.push(`<span class="vh-chip ${versionTone(v.version)}">${esc(v.version)}</span>`);
+  if (v.dub === '配音') chips.push('<span class="vh-chip purple">有配音</span>');
+  const tip = can ? '點擊在新分頁開啟影片' : pending ? '影片還沒做好' : '尚未提供公開連結';
+  return `<div class="vh-item${can ? ' can-open' : ''}${pending ? ' is-pending' : ''}"${pending ? ' aria-disabled="true"' : ''} style="--pc:${productColor(v.products[0])}" ${can ? `data-preview="${esc(v.id)}" tabindex="0" role="button" aria-label="${esc(v.products.map(productName).join('、'))}：${tip}"` : ''} title="${esc(descText ? `${descText}\n\n${tip}` : tip)}">
     <span class="vh-lang">${esc(langName(v))}</span>
     <div class="vh-main">
       <span class="vh-title">${productsHTML(v)}</span>
@@ -198,7 +206,7 @@ function rowHTML(v) {
       ${descHTML ? `<span class="vh-desc">${descHTML}</span>` : ''}
     </div>
     ${v.date ? `<span class="vh-when">${esc(fmtDate(v.date))}</span>` : ''}
-    <div class="vh-actions">${linkBtn(v.publicUrl, v.id)}</div>
+    <div class="vh-actions">${pending ? PENDING_BTNS : linkBtn(v.publicUrl, v.id)}</div>
   </div>`;
 }
 
